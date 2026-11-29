@@ -1,15 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CollectionArea, Exhibition, LearningItem, NewsPost } from "@/lib/types";
-import { coverClass } from "@/lib/text";
+import { coverClass, formatDate } from "@/lib/text";
 
 export function Pill({ status }: { status: string }) {
   const cls = status === "On now" ? "on" : status === "Past" ? "past" : "soon";
   return <span className={`pill ${cls}`}>{status}</span>;
 }
 
-/** Card banner: the uploaded picture if there is one, otherwise a pattern. */
-function Cover({
+/** Card banner: the uploaded picture if there is one, otherwise one of the 6 built-in patterns. */
+export function Cover({
   pattern,
   imageUrl,
   imageAlt,
@@ -24,7 +25,7 @@ function Cover({
 }) {
   return (
     <div className={`cov ${coverClass(pattern)}${imageUrl ? " hasimg" : ""}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-      {imageUrl && <img src={imageUrl} alt={imageAlt ?? ""} />}
+      {imageUrl && <Image src={imageUrl} alt={imageAlt ?? ""} fill sizes="(max-width: 760px) 100vw, 400px" />}
       {children}
     </div>
   );
@@ -33,18 +34,20 @@ function Cover({
 export function ExhibitionCard({ e }: { e: Exhibition }) {
   return (
     <article className="card">
-      <Cover pattern={e.pattern} imageUrl={e.imageUrl} imageAlt={e.imageAlt}>
-        <Pill status={e.status} />
-      </Cover>
-      <div className="body">
-        <span className="eyebrow">{e.region}</span>
-        <h3>{e.title}</h3>
-        <p>{e.summary}</p>
-        <div className="meta">
-          <span>{e.gallery}</span>
-          <span>{e.dates}</span>
+      <Link className="card-link" href={`/exhibitions/${e.slug}`}>
+        <Cover pattern={e.pattern} imageUrl={e.imageUrl} imageAlt={e.imageAlt}>
+          <Pill status={e.status} />
+        </Cover>
+        <div className="body">
+          <span className="eyebrow">{e.region}</span>
+          <h3>{e.title}</h3>
+          <p>{e.summary}</p>
+          <div className="meta">
+            <span>{e.gallery}</span>
+            <span>{e.dates}</span>
+          </div>
         </div>
-      </div>
+      </Link>
     </article>
   );
 }
@@ -68,16 +71,18 @@ export function CollectionCard({ c, i }: { c: CollectionArea; i: number }) {
 export function NewsCard({ n, i }: { n: NewsPost; i: number }) {
   return (
     <article className="card">
-      <Cover pattern={i + 1} imageUrl={n.imageUrl} imageAlt={n.imageAlt} ratio="2/1">
-        {n.category && <span className="pill">{n.category}</span>}
-      </Cover>
-      <div className="body">
-        <h3>{n.title}</h3>
-        <p>{n.excerpt}</p>
-        <div className="meta">
-          <span>{n.date}</span>
+      <Link className="card-link" href={`/news/${n.slug}`}>
+        <Cover pattern={i + 1} imageUrl={n.imageUrl} imageAlt={n.imageAlt} ratio="2/1">
+          {n.category && <span className="pill">{n.category}</span>}
+        </Cover>
+        <div className="body">
+          <h3>{n.title}</h3>
+          <p>{n.excerpt}</p>
+          <div className="meta">
+            <time dateTime={n.date}>{formatDate(n.date)}</time>
+          </div>
         </div>
-      </div>
+      </Link>
     </article>
   );
 }
@@ -101,9 +106,9 @@ export function SecHead({
   link,
 }: {
   eyebrow: ReactNode;
-  title: string;
+  title: ReactNode;
   text?: string;
-  link?: { href: string; label: string };
+  link?: { href: string; label: ReactNode };
 }) {
   return (
     <div className="sec-head">
@@ -121,13 +126,30 @@ export function SecHead({
   );
 }
 
-export function PageHead({ crumb, title, text }: { crumb: ReactNode; title: string; text?: string }) {
+/** Inner page header: sand gradient, breadcrumb, title, introduction. */
+export function PageHead({
+  crumb,
+  parent,
+  title,
+  text,
+}: {
+  crumb: ReactNode;
+  parent?: { href: string; label: ReactNode };
+  title: ReactNode;
+  text?: string;
+}) {
   return (
     <div className="ph">
       <div className="wrap">
-        <div className="crumb">
-          <Link href="/">Home</Link> / {crumb}
-        </div>
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link> /{" "}
+          {parent && (
+            <>
+              <Link href={parent.href}>{parent.label}</Link> /{" "}
+            </>
+          )}
+          <span aria-current="page">{crumb}</span>
+        </nav>
         <h1>{title}</h1>
         {text && <p>{text}</p>}
       </div>
@@ -146,4 +168,9 @@ export function PairList({ rows }: { rows: [string, string][] }) {
       ))}
     </ul>
   );
+}
+
+/** Shown when a list has nothing in it. */
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="empty">{children}</p>;
 }

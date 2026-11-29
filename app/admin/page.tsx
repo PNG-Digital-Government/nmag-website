@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { AdminClient } from "./AdminClient";
+import { isMock } from "@/lib/amplify-config";
+import { AdminApp } from "./AdminApp";
+import { NotConnected } from "./NotConnected";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 export default function AdminPage() {
-  return <AdminClient />;
+  return isMock ? <NotConnected /> : <AdminApp />;
 }

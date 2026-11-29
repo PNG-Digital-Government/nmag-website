@@ -1,0 +1,35 @@
+/*
+ * NMAG design tokens: "Night & Ochre". Every colour, font and radius used by
+ * the site is defined here, in one place (blueprint §2–4).
+ * Light mode only: the site always shows this design, even when the
+ * visitor's device is set to dark mode.
+ */
+:root{
+  --primary:#8E1F17;       /* clay red (Night & Ochre) */
+  --primary-ink:#fff;
+  --accent:#C9A23F;        /* seal gold, toned to antique gold */
+  --accent-ink:#1A120B;
+  --ink:#1E1611;           /* seal black, warmed */
+  --ink-2:#2B2019;         /* raised ink surface */
+  --ochre:#E3C792;         /* seal gold, earthed */
+  --ochre-2:#EBD9B4;
+  --bg:#F4EDE0;            /* sand */
+  --surface:#FBF7EF;
+  --sunk:#EFE4D1;
+  --fg:#2A1F17;
+  --muted:#6B5C4E;
+  --line:#DCCDB4;
+  --hero-a:#EBD9B4;--hero-b:#E3C792;--hero-fg:#2A1F17;--hero-muted:#5E4E40;
+  --hi-text:#8E1F17;       /* small labels, highlighted hero word, key-fact numbers */
+  --on-ink:#F3E9D8;        /* text on ink */
+  --on-ink-muted:#C9BBA6;
+  --success:#1F7A3D; --warning:#B26A00; --danger:#B42318;
+  --radius:.5rem;
+  --font-display:var(--font-bricolage),"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --font-sans:var(--font-source),"Source Sans 3",ui-sans-serif,system-ui,sans-serif;
+  --base:16px;
+}
+:root{color-scheme:light;
+  --on-now:#2E6B45;        /* "On now" label */
+  --past:#6E6155;          /* "Past" label */
+}

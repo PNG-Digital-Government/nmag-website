@@ -1,14 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import { Tr } from "./Lang";
 
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
-  const { footer, visit } = settings;
+  const { footer, visit, legal } = settings;
   return (
     <footer>
       <div className="wrap cols">
         <div>
-          <img src="/images/nmag-seal.webp" alt="" width={56} height={56} />
+          <Image src="/images/nmag-seal.webp" alt="" width={56} height={56} />
           <p>{footer.about}</p>
         </div>
         <div>
@@ -17,9 +18,9 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           </h4>
           <ul>
             <li><Link href="/visit">Opening hours</Link></li>
-            <li><Link href="/visit">Getting here</Link></li>
-            <li><Link href="/learn">School groups</Link></li>
-            <li><Link href="/visit">Accessibility</Link></li>
+            <li><Link href="/visit#getting-here">Getting here</Link></li>
+            <li><Link href="/learn#book">School groups</Link></li>
+            <li><Link href="/accessibility">Accessibility</Link></li>
           </ul>
         </div>
         <div>
@@ -47,7 +48,10 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="legal">
         <div className="wrap">
           <span>{footer.copy}</span>
-          <span>Privacy · Disclaimer · Copyright · Accessibility</span>
+          <nav aria-label="Legal">
+            <Link href="/privacy">{legal.privacy.title}</Link> ·<Link href="/disclaimer">{legal.disclaimer.title}</Link> ·
+            <Link href="/copyright">{legal.copyright.title}</Link> ·<Link href="/accessibility">{legal.accessibility.title}</Link>
+          </nav>
         </div>
       </div>
     </footer>

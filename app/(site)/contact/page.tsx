@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/cards";
 import { ContactForm } from "@/components/ContactForm";
 import { Tr } from "@/components/Lang";
-import { getSiteContent } from "@/lib/content";
+import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Contact" };
 
 export default async function ContactPage() {
-  const { settings } = await getSiteContent();
+  const { settings } = await getSettings();
   const v = settings.visit;
   return (
     <>
-      <PageHead crumb={<Tr en="Contact" tp="Toktok" />} title="Contact us" text="Send a message, book a school visit or ask about the collection." />
+      <PageHead crumb={<Tr en="Contact" tp="Toktok" />} title={<Tr en="Contact us" tp="Toktok wantaim mipela" />} text="Send a message or ask about the collection." />
       <section className="blk">
         <div className="wrap split">
-          <ContactForm to={v.email} />
+          <ContactForm />
           <div>
             <h2 style={{ marginBottom: "1rem" }}>Visit or call</h2>
             <ul className="list">

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import { ConfigureAmplify } from "@/components/ConfigureAmplify";
 import { LangProvider } from "@/components/Lang";
+import "./tokens.css";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -19,6 +21,7 @@ const body = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
+  metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
   title: {
     default: "National Museum & Art Gallery of Papua New Guinea",
     template: "%s · National Museum & Art Gallery",
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
+        <ConfigureAmplify />
         <LangProvider>{children}</LangProvider>
       </body>
     </html>

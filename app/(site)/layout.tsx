@@ -3,13 +3,14 @@ import { Gate } from "@/components/Gate";
 import { HelpFab } from "@/components/HelpFab";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { chatAnswer, getSiteContent } from "@/lib/content";
+import { chatAnswer, getSettings } from "@/lib/data";
 
-// Rebuild pages with fresh CMS content at most every 5 minutes.
+// Rebuild pages with fresh CMS content at most every 5 minutes (and
+// straight away after an Admin save, via app/api/revalidate).
 export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const { settings } = await getSiteContent();
+  const { settings } = await getSettings();
 
   // Site Mode: show the "Closed for Rehanging" screen instead of the site.
   if (settings.siteMode.value !== "live") {

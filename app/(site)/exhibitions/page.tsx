@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/cards";
 import { ExhibitionList } from "@/components/Filters";
 import { Tr } from "@/components/Lang";
-import { getSiteContent } from "@/lib/content";
+import { getExhibitions } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Exhibitions" };
 
 export default async function ExhibitionsPage() {
-  const { exhibitions } = await getSiteContent();
+  const exhibitions = await getExhibitions();
   return (
     <>
-      <PageHead crumb={<Tr en="Exhibitions" tp="Soim" />} title="Exhibitions" text="Current, upcoming and past exhibitions." />
+      <PageHead crumb={<Tr en="Exhibitions" tp="Soim" />} title={<Tr en="Exhibitions" tp="Soim" />} text="Current, upcoming and past exhibitions." />
       <section className="blk">
         <div className="wrap">
           <ExhibitionList items={exhibitions} />

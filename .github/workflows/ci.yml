@@ -1,0 +1,36 @@
+name: CI
+
+# Checks every push and pull request without touching AWS: lint, type-check,
+# synthesize the backend's CloudFormation locally, and build the site in
+# mock mode. (Modelled on the GPHA reference repo's CI.)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Type-check (app and backend)
+        run: npm run typecheck
+      - name: Synthesize backend (nothing is deployed)
+        env:
+          CDK_OUTDIR: ${{ runner.temp }}/cdkout
+          CDK_CONTEXT_JSON: '{"amplify-backend-namespace":"ci","amplify-backend-name":"synthcheck","amplify-backend-type":"branch","amplify-backend-branch-name":"synthcheck"}'
+        run: npx tsx amplify/backend.ts
+      - name: Build (mock mode)
+        run: npm run build:mock

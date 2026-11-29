@@ -1,32 +1,52 @@
 {
   "name": "nmag-website",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "National Museum & Art Gallery of Papua New Guinea website (Next.js + AWS Amplify Gen 2)",
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
+    "dev:mock": "cross-env NEXT_PUBLIC_USE_MOCK_DATA=true next dev",
     "build": "next build",
+    "build:mock": "cross-env NEXT_PUBLIC_USE_MOCK_DATA=true next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "sandbox": "ampx sandbox"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p amplify",
+    "sandbox": "ampx sandbox",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@aws-amplify/adapter-nextjs": "^1.6.0",
     "@aws-amplify/ui-react": "^6.11.0",
-    "aws-amplify": "^6.15.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1171.0",
+    "@aws-sdk/client-dynamodb": "^3.1171.0",
+    "@aws-sdk/client-sesv2": "^3.1171.0",
+    "@aws-sdk/lib-dynamodb": "^3.1171.0",
+    "@aws-sdk/util-dynamodb": "^3.996.9",
+    "aws-amplify": "^6.22.2",
+    "aws-jwt-verify": "^5.2.1",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@aws-amplify/backend": "^1.16.0",
-    "@aws-amplify/backend-cli": "^1.8.0",
+    "@aws-amplify/backend": "^1.25.1",
+    "@aws-amplify/backend-cli": "^1.10.0",
+    "@aws-sdk/client-appsync": "^3.1135.0",
+    "@eslint/eslintrc": "^3.3.0",
+    "@types/aws-lambda": "^8.10.164",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "aws-cdk-lib": "^2.200.0",
-    "constructs": "^10.4.0",
+    "aws-cdk": "^2.1148.1",
+    "aws-cdk-lib": "^2.277.0",
+    "constructs": "^10.8.1",
+    "cross-env": "^7.0.3",
     "esbuild": "^0.25.0",
+    "eslint": "^9.30.0",
+    "eslint-config-next": "^15.5.0",
     "tsx": "^4.20.0",
     "typescript": "^5.8.0"
   }

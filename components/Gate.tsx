@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import { Countdown } from "./Countdown";
@@ -10,9 +11,9 @@ export function Gate({ settings }: { settings: SiteSettings }) {
   const tp = soon ? m.soonTp : m.tp;
 
   return (
-    <div className="gate">
+    <main className="gate" id="main-content">
       <div className="ring">
-        <img src="/images/nmag-seal.webp" alt={`${settings.identity.title} seal`} />
+        <Image src="/images/nmag-seal.webp" alt={`${settings.identity.title} seal`} width={200} height={200} priority />
       </div>
       <div className="eb">{settings.identity.title}</div>
       <h1>{soon ? m.soonTitle : m.title}</h1>
@@ -49,6 +50,6 @@ export function Gate({ settings }: { settings: SiteSettings }) {
         <span>{settings.header.banner}</span>
         <Link href="/admin">Admin sign-in</Link>
       </div>
-    </div>
+    </main>
   );
 }

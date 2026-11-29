@@ -1,24 +1,21 @@
 import { defineAuth } from "@aws-amplify/backend";
 
 /**
- * Staff sign-in for the Admin dashboard.
+ * NMAG staff sign-in (Amazon Cognito). Mirrors the GPHA reference backend.
  *
- * Roles (Cognito groups):
- * - ADMINISTRATOR: everything, including site settings, colours and Site Mode
- * - EDITOR: create, edit and delete content
- * - CONTRIBUTOR: create and edit content, but not delete it
+ * Groups (who can do what is enforced per model in amplify/data/resource.ts
+ * and per folder in amplify/storage/resource.ts, not only in the Admin UI):
+ *   - SuperAdministrator: everything an Administrator can do, plus managing
+ *                         other Super Administrators
+ *   - Administrator: all content, all design settings (identity, header,
+ *                    footer, Site Mode), staff accounts, email alerts
+ *   - Editor:        all content incl. delete, homepage, pages & visit info,
+ *                    widgets, messages and visit bookings
+ *   - Contributor:   content only: create and edit, never delete or publish
  *
- * Security:
- * - Invite only. An Administrator adds each staff member in Cognito; there is
- *   no self sign-up (switched off in amplify/backend.ts).
- * - Two-step sign-in (MFA) is required for every account, using an
- *   authenticator app (Google Authenticator, Microsoft Authenticator, Authy...).
- *   On first sign-in each person scans a QR code to link their app.
- * - Password rules and invitation expiry are set in amplify/backend.ts.
- *
- * Note: Cognito only allows "REQUIRED" MFA when the user pool is first
- * created. If this backend was deployed before MFA was added and the deploy
- * fails on this setting, see "Two-step sign-in" in the README.
+ * Sign-up is invite-only: accounts are created from Admin → Users (or the
+ * AWS CLI for the very first Super Administrator — see README.md). The
+ * sign-in screen hides "Create account".
  */
 export const auth = defineAuth({
   loginWith: {
@@ -39,10 +36,13 @@ export const auth = defineAuth({
       },
     },
   },
+  // Two-step sign-in is mandatory for every staff account, using an
+  // authenticator app (TOTP). The first sign-in shows a QR code to set it up.
+  // Password policy and session lengths are set in amplify/backend.ts.
   multifactor: {
     mode: "REQUIRED",
     totp: true,
   },
   accountRecovery: "EMAIL_ONLY",
-  groups: ["ADMINISTRATOR", "EDITOR", "CONTRIBUTOR"],
+  groups: ["SuperAdministrator", "Administrator", "Editor", "Contributor"],
 });

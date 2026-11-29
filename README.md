@@ -1,104 +1,135 @@
-# NMAG Website
+# NMAG website
 
-Website for the **National Museum & Art Gallery (NMAG) of Papua New Guinea**, built with **Next.js** and **AWS Amplify Gen 2**, following the GPHA website blueprint.
+Website for the **National Museum & Art Gallery (NMAG) of Papua New Guinea**: Next.js (App Router, TypeScript) with an **AWS Amplify Gen 2** backend modelled on the GPHA reference site.
 
-The approved clickable demo is kept in [`demo/index.html`](demo/index.html). Open it in any browser to see the agreed design and Admin features.
+- **Design:** "Night & Ochre", light mode only, English / Tok Pisin, built to [`docs/FRONTEND-BLUEPRINT.md`](docs/FRONTEND-BLUEPRINT.md). The approved clickable demo is in [`demo/index.html`](demo/index.html).
+- **Content:** every page reads from the backend through `lib/data/*`. With no backend (or in mock mode) the site shows the sample content in `lib/seed.ts`.
+- **Admin Panel:** `/admin`, invite-only staff sign-in with an authenticator app, four roles, editing screens for every content type, picture uploads, inbox, Trash, activity log and backup.
 
-## What's built so far (stage 1)
+See [`docs/BACKEND-MAPPING.md`](docs/BACKEND-MAPPING.md) for how each GPHA backend feature maps to this project, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for the choices made and what still needs your input.
 
-- **Design:** Night & Ochre theme (light mode only), Bricolage Grotesque and Source Sans 3 fonts, national emblem and NMAG seal.
-- **Site shell:** official banner with English / Tok Pisin switch, masthead with search, sticky menu, announcement bar, footer, help chat (one answer at a time) and back-to-top button.
-- **Pages:** Home, About, Exhibitions (with status filter), Collections (search and type filter), Plan a Visit, Learning, News, Contact (opens the visitor's email app) and Search.
-- **Homepage:** hero slider (with optional picture per slide), key facts, Director's welcome (with optional portrait), exhibitions, collections, visit info and news, in an order the CMS controls.
-- **Site Mode:** Live, Maintenance or Coming Soon ("Closed for Rehanging" screen with countdown).
-- **Backend (Amplify):**
-  - Staff sign-in with three roles: Administrator, Editor, Contributor (`amplify/auth`)
-  - Content models: site settings, hero slides, exhibitions, collection areas, learning cards, news posts (`amplify/data`)
-  - Picture storage for uploads (`amplify/storage`)
-- **Admin:** `/admin` has staff sign-in with two-step sign-in (see below) and the start of the Admin dashboard (stage 2, below).
+## 1. Install
 
-## Stage 2: staff sign-in and the Admin dashboard
-
-### Staff sign-in
-
-- **Invite only.** There is no self sign-up: it is switched off in the user pool (`amplify/backend.ts`), not just hidden on the screen.
-- **Two-step sign-in (MFA) is required** for every account, with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy). On their first sign-in each person sets a new password, then scans a QR code to link their app. After that, every sign-in asks for the 6-digit code.
-- **Passwords:** at least 12 characters with upper and lower case, a number and a symbol. Invitations expire after 3 days.
-- **Forgotten password:** reset by email code from the sign-in screen.
-- **Idle sign-out:** staff are signed out after 30 minutes without activity.
-- Branded sign-in screen in Night & Ochre, with the NMAG seal.
-
-### Adding staff
-
-1. In the AWS console open **Cognito → User pools →** the NMAG pool **→ Users → Create user**.
-2. Choose **Send an email invitation**, enter their email, and let Cognito generate the temporary password.
-3. Open the user and **Add user to group**: `ADMINISTRATOR`, `EDITOR` or `CONTRIBUTOR`.
-4. They receive an email with the temporary password and sign in at `/admin`.
-
-To remove someone, disable or delete their user. If a person loses their phone, an Administrator can delete and re-invite them so they can link a new authenticator app.
-
-### Two-step sign-in on a backend that was already deployed
-
-Cognito only lets a user pool *require* MFA when the pool is first created. If the backend was deployed before this change, the deploy may fail on the MFA setting. In that case change `mode: "REQUIRED"` to `mode: "OPTIONAL"` in `amplify/auth/resource.ts` and deploy again. The Admin still won't open for anyone until they've linked an authenticator app (`app/admin/MfaSetup.tsx` walks them through it), so staff get the same experience. For full enforcement at the Cognito level, the pool can be recreated with `REQUIRED` later (staff would need to be invited again).
-
-### Admin dashboard
-
-Same layout, sections and role access as the demo: a sidebar grouped into Site, Design and System, showing each person only the screens their role allows.
-
-| Screen | Who | Status |
-|---|---|---|
-| Homepage | Administrator, Editor | Section order and visibility, key facts, Director's welcome text. Hero slides and portrait upload come next. |
-| Content | Everyone | Coming next: exhibitions, collections, learning, news and hero slides with picture uploads. |
-| Pages & Visit Info | Administrator, Editor | Done: address, phone, email, opening hours, entry fees. |
-| Identity & Colors | Administrator | Site title, short name, tagline. Colour presets come next. |
-| Header & Menu | Administrator | Done: banner text, menu items with Tok Pisin labels, show/hide and order. |
-| Footer | Administrator | Done. |
-| Widgets | Administrator, Editor | Done: announcement bar, back-to-top, help chat and its quick-question buttons. |
-| Site Mode | Administrator | Done: Live / Maintenance / Coming Soon with the screen texts and launch date (Port Moresby time). |
-| Backup | Administrator | Download a backup of all settings and content. Restore comes next. |
-
-Each screen keeps an unsaved copy until **Save changes**; **Discard** puts the saved values back, and the Admin warns before leaving a screen with unsaved changes. Saving refreshes the public site straight away (`app/admin/actions.ts`); otherwise it rebuilds every 5 minutes.
-
-Brand, header, footer and Site Mode are Administrator-only at the API level too (`amplify/data/resource.ts`), so an Editor can't change them by going around the dashboard.
-
-Until staff add content in the CMS, the site shows the sample content from the demo (`lib/seed.ts`). All sample content still needs confirming with NMAG.
-
-## Next stage
-
-Content editing with picture uploads (exhibitions, collections, learning, news, hero slides, Director's portrait), colour presets, and restoring from a backup.
-
-## Running it locally
-
-You need Node.js 20 or newer and an AWS account set up for Amplify.
+You need **Node.js 20.9 or newer** (22 recommended).
 
 ```bash
 npm install
-npx ampx sandbox   # creates a personal backend and writes amplify_outputs.json
-npm run dev        # in a second terminal; open http://localhost:3000
 ```
 
-Without `npx ampx sandbox`, `npm run dev` still works and shows the sample content.
+After the first install, commit the generated `package-lock.json` so every build uses the same versions.
 
-## Deploying on AWS Amplify Hosting
+## 2. Run without AWS (mock mode)
 
-1. In the AWS Amplify console, choose **Create new app → GitHub**, and pick this repository and the `main` branch.
-2. Amplify reads `amplify.yml`, deploys the backend, then builds the site.
-3. After the first deploy, add the first Administrator as described in **Adding staff** above.
+```bash
+cp .env.example .env.local     # contains NEXT_PUBLIC_USE_MOCK_DATA=true
+npm run dev                    # http://localhost:3000
+```
 
-After the first successful install, commit the generated `package-lock.json` so builds stay consistent.
+Or, without the env file: `npm run dev:mock`. Mock mode also switches on by itself when there's no `amplify_outputs.json`.
 
-**Public API key:** visitors read content through an API key that lasts 365 days. Redeploying the backend before it expires renews it.
+In mock mode:
+- every page shows the sample content;
+- the contact and booking forms validate and show their success screens, but send nothing (try tracking `SV-DEMO42`);
+- `/admin` explains that the backend isn't connected.
+
+## 3. Run with your own AWS backend (sandbox)
+
+You need an AWS account with credentials set up on your computer (`aws configure` or `aws sso login`). See [Amplify's guide](https://docs.amplify.aws/nextjs/start/account-setup/).
+
+```bash
+npx ampx sandbox      # terminal 1: deploys a personal backend and writes amplify_outputs.json; keep it running
+npm run seed          # terminal 2, once: copies the sample content into the new backend
+npm run dev           # terminal 2: http://localhost:3000
+```
+
+Remove `NEXT_PUBLIC_USE_MOCK_DATA=true` from `.env.local` (or delete the file) so the site uses the backend. Restart `npm run dev` after `amplify_outputs.json` appears or changes.
+
+`npm run seed` only fills empty tables. `npm run seed -- --force` adds the sample rows again (and overwrites the two settings rows).
+
+## 4. Create the first staff account
+
+Accounts are invite-only. The first **Super Administrator** is created with the AWS CLI; after that, everyone else is invited from **Admin → Users**.
+
+Find the user pool id in `amplify_outputs.json` (`auth.user_pool_id`), then:
+
+```bash
+POOL=<user_pool_id>
+EMAIL=you@museum.gov.pg
+
+aws cognito-idp admin-create-user --user-pool-id $POOL --username $EMAIL \
+  --user-attributes Name=email,Value=$EMAIL Name=email_verified,Value=true --message-action SUPPRESS
+aws cognito-idp admin-set-user-password --user-pool-id $POOL --username $EMAIL \
+  --password '<a strong unique password, 12+ chars with upper, lower, number, symbol>' --permanent
+aws cognito-idp admin-add-user-to-group --user-pool-id $POOL --username $EMAIL --group-name SuperAdministrator
+```
+
+(You can also do this in the AWS console: **Cognito → User pools → your pool → Users**, then **Groups → SuperAdministrator → Add user**.)
+
+Go to `http://localhost:3000/admin`, sign in, and scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy…). Two-step sign-in is required for every account.
+
+### Two-step sign-in on a backend that was already deployed
+
+Cognito only lets a user pool *require* MFA when the pool is first created. If a user pool from an earlier stage already exists without it (for example a stage-2 sandbox or branch), the deploy can fail on the MFA setting. Don't switch to `mode: "OPTIONAL"` to get past it: this Admin Panel relies on Cognito to enforce two-step sign-in, so staff could then sign in without it. Instead, recreate the pool. For a sandbox, run `npx ampx sandbox delete`, then `npx ampx sandbox`. For a hosted branch, deploy to a new branch. Staff then need to be invited again. The stage-2 group names (`ADMINISTRATOR`, `EDITOR`, `CONTRIBUTOR`) have also changed to the four groups below.
+
+### Roles
+
+| Role | Can do |
+|---|---|
+| Super Administrator | Everything, including managing other Super Administrators |
+| Administrator | Everything else: content, homepage, pages, design (identity, header, footer, Site Mode), users, email alerts, activity, backup |
+| Editor | Content (incl. delete and publish), homepage, pages & visit info, widgets, messages, visit bookings, Trash |
+| Contributor | Add and edit content only. What they add is saved as a draft for an Editor to publish |
+
+The same rules are enforced by the API (`amplify/data/resource.ts`) and storage (`amplify/storage/resource.ts`), not only by the Admin screens.
+
+## 5. Email alerts (optional)
+
+New contact messages and visit bookings can email staff through Amazon SES:
+
+1. In the AWS console, **SES → Verified identities**: verify the sender address or your domain (e.g. `museum.gov.pg`).
+2. New SES accounts are in the SES sandbox and can only send to verified addresses. Request production access when you're ready.
+3. In **Admin → Email alerts**, switch alerts on and enter the sender and recipients.
+
+Nothing is emailed until step 3.
+
+## 6. Deploy with Amplify Hosting
+
+1. Push this project to your GitHub repository.
+2. AWS console → **Amplify → Create new app → GitHub**, choose the repository and branch.
+3. Amplify reads `amplify.yml`: it deploys the backend (`ampx pipeline-deploy`), then builds the site. No other environment variables are required, but set `SITE_URL` (e.g. `https://www.museum.gov.pg`) on the production branch: `sitemap.xml`, `robots.txt` and link previews use it, and without it they point at `http://localhost:3000`.
+4. After the first deploy, download `amplify_outputs.json` from the Amplify console (branch → **Deployed backend resources**) if you want to run `npm run seed` or the CLI commands above against it, then create the first Super Administrator (step 4) using that branch's user pool.
+5. Add your domain under **Hosting → Custom domains**.
+
+Each branch gets its own backend. The public API key lasts 365 days; any backend redeploy before then renews it.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `dev:mock` | Development server (mock: sample content, no AWS) |
+| `npm run build` / `build:mock` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript for the site and for `amplify/` |
+| `npm run sandbox` | Same as `npx ampx sandbox` |
+| `npm run seed` | Copy the sample content into the backend |
+
+`.github/workflows/ci.yml` runs lint, type-check, a local backend synth (nothing is deployed) and a mock-mode build on every push and pull request.
 
 ## Project layout
 
 ```
-app/(site)/        public pages and the site shell
-app/admin/         staff sign-in, two-step sign-in and the Admin dashboard
-app/admin/sections/ one file per Admin screen
-lib/roles.ts       staff roles and which Admin screens each can open
-components/        header, footer, hero, help chat, cards, filters, Site Mode screen
-lib/content.ts     loads content from Amplify, falls back to sample content
-lib/seed.ts        sample content from the demo
-amplify/           backend: auth, data, storage
-demo/index.html    the approved clickable demo
+amplify/                 backend: auth, data (schema + rules), storage, functions, backend.ts (CloudFront, security)
+  functions/             user-admin, notifications (SES), public-requests (visit bookings), exhibition-status (daily)
+app/(site)/              public pages and the site shell (banner, masthead, menu, footer, help chat)
+app/admin/               staff sign-in and the Admin Panel
+app/api/revalidate/      refreshes public pages straight after an Admin save
+app/tokens.css           every colour, font and radius (one place)
+components/              site components; components/admin/ for the Admin Panel
+lib/data/                all data access (server reads, visitor forms)
+lib/admin/               Admin Panel client, roles, field definitions
+lib/seed.ts              sample content (mock mode, empty CMS, seed script)
+scripts/seed.ts          seeds a deployed backend
+middleware.ts            server-side gate for /admin
+demo/index.html          the approved clickable demo
+docs/                    backend mapping and decisions
 ```

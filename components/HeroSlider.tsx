@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/types";
@@ -49,11 +50,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           </div>
           {s.imageUrl ? (
             <div className="art photo">
-              <img src={s.imageUrl} alt={s.imageAlt ?? ""} />
+              <Image src={s.imageUrl} alt={s.imageAlt ?? ""} width={420} height={420} sizes="(max-width: 760px) 60vw, 420px" priority={index === 0} />
             </div>
           ) : (
-            <div className="art">
-              <img src="/images/png-emblem.webp" alt="" />
+            <div className="art" aria-hidden="true">
+              <Image src="/images/png-emblem.webp" alt="" width={360} height={243} priority />
             </div>
           )}
         </div>

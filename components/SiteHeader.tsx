@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
       </div>
       <header className="mast">
         <div className="wrap">
-          <img className="emb" src="/images/png-emblem.webp" alt="National emblem of Papua New Guinea" />
+          <Image className="emb" src="/images/png-emblem.webp" alt="National emblem of Papua New Guinea" width={360} height={243} priority />
           <div className="name">
             <small>Papua New Guinea</small>
             <strong>{title}</strong>
@@ -64,7 +65,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               <Tr en="Search" tp="Painim" />
             </button>
           </form>
-          <img className="seal" src="/images/nmag-seal.webp" alt={`${identity.title} logo`} />
+          <Image className="seal" src="/images/nmag-seal.webp" alt={`${identity.title} seal`} width={200} height={200} priority />
         </div>
       </header>
       <nav className="main" aria-label="Main">
