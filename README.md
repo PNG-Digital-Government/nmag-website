@@ -16,7 +16,7 @@ You need **Node.js 20.9 or newer** (22 recommended).
 npm install
 ```
 
-After the first install, commit the generated `package-lock.json` so every build uses the same versions.
+`package-lock.json` is committed, so every install and build uses the same versions. Commit it again whenever dependencies change.
 
 ## 2. Run without AWS (mock mode)
 

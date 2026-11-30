@@ -31,7 +31,7 @@
 .narrow h1 { font-size: 1.8rem; margin: 0.3rem 0 0.5rem; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
 .panel h2 { font-size: 1.2rem; margin-bottom: 0.4rem; }
-.panelHead { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.75rem; }
+.panelHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem; }
 .help { display: block; color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 0; font-weight: 400; }
 .ok { color: var(--success); font-weight: 600; }
 .error { color: var(--danger); font-weight: 600; }
@@ -68,7 +68,7 @@
 .listItem { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem; background: var(--bg); }
 .listHead { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
 .listItem .fields { margin-bottom: 0; }
-.inline { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
+.inline { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
 .inline .field { flex: 1 1 180px; }
 
 /* picture upload */

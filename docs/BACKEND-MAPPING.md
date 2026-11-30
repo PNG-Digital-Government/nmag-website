@@ -1,6 +1,6 @@
 # Backend mapping: GPHA → NMAG
 
-The reference backend is `PNG-Digital-Government/gpha` (read from the zip you supplied; nothing was changed in that repo). GPHA is already Amplify Gen 2, so most features carry over directly; the differences are about what a museum needs instead of a health authority.
+The reference backend is `PNG-Digital-Government/gpha` (used as a read-only reference; nothing was changed in that repo). GPHA is already Amplify Gen 2, so most features carry over directly; the differences are about what a museum needs instead of a health authority.
 
 ## Platform and security
 
@@ -13,7 +13,7 @@ The reference backend is `PNG-Digital-Government/gpha` (read from the zip you su
 | — | Cognito "admin creates users only" | Added: blocks self sign-up even through the Cognito API |
 | 30-minute idle sign-out | Same (`lib/admin/use-idle-sign-out.ts`) | |
 | `proxy.ts` server gate for `/admin` (aws-jwt-verify) | `middleware.ts` | GPHA is on Next 16 (`proxy.ts`); on Next 15 the same code is `middleware.ts` |
-| Custom `/admin/login` page | `/admin/login` with Amplify `<Authenticator>` | Your brief asked for `<Authenticator>`; styled in Night & Ochre |
+| Custom `/admin/login` page | `/admin/login` with Amplify `<Authenticator>` | Amplify UI `<Authenticator>`, styled in Night & Ochre |
 | Point-in-time recovery on all tables | Same | |
 | AuditEvent TTL (1 year) | Same | |
 | S3 bucket private + CloudFront with Origin Access Control, versioning, TLS-only policy, `mediaCdnDomain` output | Same | Pictures are plain CDN URLs, so `next/image` and visitors' browsers can load them |
@@ -94,4 +94,4 @@ These have no page in the NMAG blueprint. Each could be added later the same way
 | Analytics page views | Not in the blueprint; can use Amplify/CloudFront metrics instead |
 | Revision history (90-day edit versions) | Trash and Backup cover recovery; can be added |
 | Media library (MediaAsset) | Pictures upload per item; a shared library can be added |
-| RSS feed, sitemap, robots, offline service worker | Not in the blueprint; quick to add |
+| RSS feed, offline service worker | Not in the blueprint; quick to add (`sitemap.xml` and `robots.txt` are included) |

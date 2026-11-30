@@ -2,6 +2,7 @@ import { defineBackend } from "@aws-amplify/backend";
 import { Stack } from "aws-cdk-lib";
 import { Distribution, ViewerProtocolPolicy } from "aws-cdk-lib/aws-cloudfront";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
+import type { CfnUserPool } from "aws-cdk-lib/aws-cognito";
 import { AnyPrincipal, Effect, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { EventSourceMapping, FilterCriteria, FilterRule, StartingPosition } from "aws-cdk-lib/aws-lambda";
 import type { Function as LambdaFunction } from "aws-cdk-lib/aws-lambda";
@@ -87,7 +88,11 @@ cfnUserPool.policies = {
   },
 };
 // Invite-only: nobody can sign themselves up, even by calling Cognito directly.
-cfnUserPool.adminCreateUserConfig = { allowAdminCreateUserOnly: true };
+// Merged, not replaced, so the invitation email set in auth/resource.ts is kept.
+cfnUserPool.adminCreateUserConfig = {
+  ...(cfnUserPool.adminCreateUserConfig as CfnUserPool.AdminCreateUserConfigProperty | undefined),
+  allowAdminCreateUserOnly: true,
+};
 cfnUserPoolClient.accessTokenValidity = 60;
 cfnUserPoolClient.idTokenValidity = 60;
 cfnUserPoolClient.refreshTokenValidity = 12 * 60;
@@ -167,7 +172,7 @@ const mediaDistribution = new Distribution(storageStack, "MediaDistribution", {
   },
 });
 
-// Read by lib/media.ts to build picture URLs (amplify_outputs.json → custom).
+// Read by lib/amplify-config.ts to build picture URLs (amplify_outputs.json → custom).
 backend.addOutput({
   custom: {
     mediaCdnDomain: mediaDistribution.domainName,
